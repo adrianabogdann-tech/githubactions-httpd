@@ -1,5 +1,6 @@
 name: Comprobar servidor Apache
-on: 
+
+on:
   push:
     branches:
       - main
@@ -7,7 +8,7 @@ on:
     branches:
       - main
   workflow_dispatch:
-    
+
 permissions:
   contents: read
 
@@ -17,32 +18,32 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: descargar el repositorio
-        uses: actions/ckeckout@v6
+      - name: Descargar el repositorio
+        uses: actions/checkout@v6
 
-      - name: descargar la imagen de apache
+      - name: Descargar la imagen de Apache
         run: docker pull httpd:2.4
 
-      - name: crear contenedor con la img descargada de apache
+      - name: Crear el contenedor
         run: |
           docker run -d --name web-test -p 8090:80 \
-          -v "$GITHUB_WORKSPACE:/usr/local/apache2/htdocs/:ro" \
-          httpd:2.4
+            -v "$GITHUB_WORKSPACE:/usr/local/apache2/htdocs/:ro" \
+            httpd:2.4
 
-      - name: comprobar que apache funciona
-        run:
+      - name: Comprobar que Apache funciona
+        run: |
           curl --retry 10 \
-               --retry-connrefused \
-               --retry-delay 2 \
-               --fail \ 
-               http://localhost8090/ \ 
-               -o respuesta.html
-      - name: Comprobar el contenido de la pagina
+            --retry-connrefused \
+            --retry-delay 2 \
+            --fail \
+            http://localhost:8090/ \
+            -o respuesta.html
+
+      - name: Comprobar el contenido de la página
         run: |
           grep -q "Mi primera automatizacion" respuesta.html
-          echo "La pagina web funciona correctamente"
+          echo "La página web funciona correctamente"
 
-      - name: Eliminar contenedor
+      - name: Eliminar el contenedor
         if: always()
-        run: docker rm -f web-test || true               
-
+        run: docker rm -f web-test || true
